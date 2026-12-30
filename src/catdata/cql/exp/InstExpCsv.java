@@ -26,6 +26,7 @@ import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
@@ -161,9 +162,7 @@ public class InstExpCsv
       if (!rows.isEmpty()) {
         var hdrs = rows.get(0);
         Set<String> ss = new HashSet<>();
-        for (var hdr : hdrs) {
-          ss.add(hdr);
-        }
+        Collections.addAll(ss, hdrs);
         if (hdrs.length != ss.size()) {
           r.close();
           reader.close();
@@ -176,7 +175,7 @@ public class InstExpCsv
         }
       }
       map2.put(k, new Pair<>(new LinkedList<>(), new LinkedList<>()));
-      ret.put((k), rows);
+      ret.put(k, rows);
       reader.close();
       r.close();
     }
@@ -197,11 +196,9 @@ public class InstExpCsv
       if (!js.java_tys.containsKey("Dom")) {
         throw new RuntimeException("CSV import with skolem must be onto rdf typeside.");
       }
-    } else {
-      if (!js.syms.keySet().containsAll(SqlTypeSide.syms().keySet())) {
+    } else if (!js.syms.keySet().containsAll(SqlTypeSide.syms().keySet())) {
         throw new RuntimeException("CSV import must be onto sql typeside.");
       }
-    }
 
     Map<String, Reader> m = new THashMap<>();
     // Boolean b = (Boolean) op.getOrDefault(CqlOption.csv_prepend_entity);
@@ -217,7 +214,7 @@ public class InstExpCsv
       }
       try {
         var r = csvReader(makeURL(en.getAbsolutePath()));
-        m.put(en.getName().substring(0, (en.getName().length() - ext.length()) - 1), r);
+        m.put(en.getName().substring(0, en.getName().length() - ext.length() - 1), r);
       } catch (Exception ex) {
         System.out.println(en.getAbsolutePath());
         ex.printStackTrace();
@@ -299,7 +296,8 @@ public class InstExpCsv
     for (var row : rows.get(en0).subList(1, rows.get(en0).size())) {
       String l0;
 
-      l0 = toGen(en0, Integer.toString(startId++));
+      l0 = toGen(en0, Integer.toString(startId));
+	  startId++;
 
       data.get(en0).put(l0, new Pair<>(new THashMap<>(0, 2), new THashMap<>(row.length, 2)));
 

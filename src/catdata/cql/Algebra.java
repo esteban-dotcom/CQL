@@ -27,6 +27,7 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
@@ -69,10 +70,7 @@ public abstract class Algebra<
         int sz) {
       this.sks = sks;
       this.eqs =
-          new AbstractCollection<
-              Pair<
-                  Term<Ty, Void, Sym, Void, Void, Void, Y>,
-                  Term<Ty, Void, Sym, Void, Void, Void, Y>>>() {
+          new AbstractCollection<>() {
 
             @Override
             public Iterator<
@@ -133,25 +131,20 @@ public abstract class Algebra<
 
     @Override
     public int hashCode() {
-      final int prime = 31;
-      int result = 1;
-      result = prime * result + ((eqs == null) ? 0 : eqs.hashCode());
-      result = prime * result + ((sks == null) ? 0 : sks.hashCode());
-      return result;
+      return Objects.hash(eqs, sks);
     }
 
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if (obj == null) return false;
-      if (getClass() != obj.getClass()) return false;
+      if (obj == null || getClass() != obj.getClass()) return false;
       var other = (TAlg) obj;
-      if (eqs == null) {
-        if (other.eqs != null) return false;
-      } else if (!eqs.equals(other.eqs)) return false;
-      if (sks == null) {
-        if (other.sks != null) return false;
-      } else if (!sks.equals(other.sks)) return false;
+      if (!Objects.equals(eqs, other.eqs)) {
+        return false;
+      }
+      if (!Objects.equals(sks, other.sks)) {
+        return false;
+      }
       return true;
     }
 
@@ -230,24 +223,21 @@ public abstract class Algebra<
 
             return ret;
           }
-          Collection<Eq<Ty, Void, Sym, Void, Void, Void, Y>> ret =
-              new AbstractCollection<>() {
+          return new AbstractCollection<>() {
 
-                @Override
-                public synchronized Iterator<Eq<Ty, Void, Sym, Void, Void, Void, Y>> iterator() {
-                  Collage<Ty, Void, Sym, Void, Void, Void, Y> c = ts.collage();
-                  return Iterators.concat(
-                      c.eqs().iterator(),
-                      Iterators.transform(eqs.iterator(), x -> new Eq<>(null, x.first, x.second)));
-                }
+		      @Override
+		      public synchronized Iterator<Eq<Ty, Void, Sym, Void, Void, Void, Y>> iterator() {
+		        Collage<Ty, Void, Sym, Void, Void, Void, Y> c = ts.collage();
+		        return Iterators.concat(
+		            c.eqs().iterator(),
+		            Iterators.transform(eqs.iterator(), x -> new Eq<>(null, x.first, x.second)));
+		      }
 
-                @Override
-                public int size() {
-                  return eqs.size() + ts.eqs.size(); // + subst.size();
-                }
-              };
-
-          return ret;
+		      @Override
+		      public int size() {
+		        return eqs.size() + ts.eqs.size(); // + subst.size();
+		      }
+		    };
         }
       };
     }
@@ -289,7 +279,7 @@ public abstract class Algebra<
   public abstract Iterable<X> en(En en);
 
   private final Map<Triple<En, List<Pair<Fk, X>>, List<Pair<Att, Object>>>, Collection<X>>
-      en_index2 = (new THashMap<>());
+      en_index2 = new THashMap<>();
 
   public synchronized Iterable<X> en_indexed(
       En en, List<Pair<Fk, X>> fks, List<Pair<Att, Object>> atts) {
@@ -315,7 +305,7 @@ public abstract class Algebra<
     return l;
   }
 
-  private final Map<Triple<En, Fk, X>, Collection<X>> fk_index = (new THashMap<>());
+  private final Map<Triple<En, Fk, X>, Collection<X>> fk_index = new THashMap<>();
 
   public synchronized Collection<X> en_indexedFk(En en, Fk fk, X x) {
     Triple<En, Fk, X> t = new Triple<>(en, fk, x);
@@ -365,7 +355,7 @@ public abstract class Algebra<
     return ret;
   }
 
-  private final Map<Triple<En, Att, Object>, Collection<X>> att_index = (new THashMap<>());
+  private final Map<Triple<En, Att, Object>, Collection<X>> att_index = new THashMap<>();
 
   public abstract X gen(Gen gen);
 

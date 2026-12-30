@@ -127,7 +127,6 @@ public class ThueSlow<Y, Z> {
     return null;
   }
 
-  @SuppressWarnings("unused")
   private <X> void simplify(List<Pair<List<X>, List<X>>> t) {
     var it = t.iterator();
     while (it.hasNext()) {
@@ -280,14 +279,12 @@ public class ThueSlow<Y, Z> {
           todo.add(new Quad<>(rule1.first, rule1.second, rule2.first, rule2.second));
           todo.add(new Quad<>(rule1.second, rule1.first, rule2.first, rule2.second));
 
-        } else {
-          if (rule2.first.size() == rule2.second.size()) {
+        } else if (rule2.first.size() == rule2.second.size()) {
             todo.add(new Quad<>(rule1.first, rule1.second, rule2.first, rule2.second));
             todo.add(new Quad<>(rule1.first, rule1.second, rule2.second, rule2.first));
           } else {
             todo.add(new Quad<>(rule1.first, rule1.second, rule2.first, rule2.second));
           }
-        }
         for (var rule : todo) {
           addCP1(rule.first, rule.second, rule.third, rule.fourth, t, ret);
           addCP2(rule.first, rule.second, rule.third, rule.fourth, t, ret);

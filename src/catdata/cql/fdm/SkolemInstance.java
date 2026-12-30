@@ -92,7 +92,7 @@ public class SkolemInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
 
   @Override
   public IMap<Pair<X, Att>, Ty> sks() {
-    return new IMap<Pair<X, Att>, Ty>() {
+    return new IMap<>() {
 
       @Override
       public Ty get(Pair<X, Att> x) {
@@ -122,7 +122,7 @@ public class SkolemInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
         for (var en : schema().ens) {
           int n = I.algebra().size(en);
           int m = schema().attsFrom(en).size();
-          ret += (n * m);
+          ret += n * m;
         }
         return ret;
       }
@@ -151,7 +151,7 @@ public class SkolemInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
 
   @Override
   public DP<Ty, En, Sym, Fk, Att, Gen, Pair<X, Att>> dp() {
-    return new DP<Ty, En, Sym, Fk, Att, Gen, Pair<X, Att>>() {
+    return new DP<>() {
 
       @Override
       public String toStringProver() {
@@ -254,7 +254,7 @@ public class SkolemInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
           if (v.obj() == null) {
             Util.anomaly();
           }
-          var o = ((Optional<Object>) v.obj());
+          var o = (Optional<Object>) v.obj();
           Term<Ty, Void, Sym, Void, Void, Void, Pair<X, Att>> lhs = Term.Sk(new Pair<>(x, att));
           var lhs2 =
               catdata.cql.exp.Sym.Sym(
@@ -274,7 +274,7 @@ public class SkolemInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
     TAlg<Ty, Sym, Pair<X, Att>> theTalg =
         new TAlg<>(Instance.imapToMapNoScan(sks()), eqs);
 
-    return new Algebra<Ty, En, Sym, Fk, Att, Gen, Pair<X, Att>, X, Pair<X, Att>>() {
+    return new Algebra<>() {
 
       @Override
       public Schema<Ty, En, Sym, Fk, Att> schema() {

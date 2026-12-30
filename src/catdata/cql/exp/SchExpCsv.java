@@ -23,6 +23,7 @@ import java.io.Reader;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
 
@@ -135,13 +136,13 @@ public class SchExpCsv extends SchExp {
         }
         xx.list(
             (File dir, String name) -> name.endsWith("." + ext));
-        var e = (en);
+        var e = en;
         col.getEns().add(e);
         for (var c0 : rows) {
           if (c0 == null) continue;
           var c = c0; // .replace("\t", " ").replaceAll("[\uFEFF-\uFFFF]", "").trim();
           var d = c;
-          var att = Att.Att((en), d);
+          var att = Att.Att(en, d);
           col.atts().put(att, new Pair<>(e, vc));
         }
       } catch (Exception ex) {
@@ -155,29 +156,23 @@ public class SchExpCsv extends SchExp {
 
   @Override
   public int hashCode() {
-    final int prime = 31;
-    int result = 1;
-    result = prime * result + ((options == null) ? 0 : options.hashCode());
-    result = prime * result + ((str == null) ? 0 : str.hashCode());
-    result = prime * result + ((ty == null) ? 0 : ty.hashCode());
-    return result;
+    return Objects.hash(options, str, ty);
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (getClass() != obj.getClass()) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     var other = (SchExpCsv) obj;
-    if (options == null) {
-      if (other.options != null) return false;
-    } else if (!options.equals(other.options)) return false;
-    if (str == null) {
-      if (other.str != null) return false;
-    } else if (!str.equals(other.str)) return false;
-    if (ty == null) {
-      if (other.ty != null) return false;
-    } else if (!ty.equals(other.ty)) return false;
+    if (!Objects.equals(options, other.options)) {
+      return false;
+    }
+    if (!Objects.equals(str, other.str)) {
+      return false;
+    }
+    if (!Objects.equals(ty, other.ty)) {
+      return false;
+    }
     return true;
   }
 

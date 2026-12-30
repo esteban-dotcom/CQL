@@ -141,7 +141,6 @@ public class Anonymized<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
   }
   ;
 
-  @SuppressWarnings("hiding")
   private Object iso1(Object obj, Ty ty) {
     // if (I.schema().typeSide.js.java_tys.containsKey(ty)) {
     // String ty2 = I.schema().typeSide.js.java_tys.get(ty);
@@ -160,10 +159,7 @@ public class Anonymized<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
       }
       return iso_int_1.get(obj);
     }
-    if (!(obj instanceof Optional)) {
-		return obj;
-	}
-	if (((Optional) obj).isEmpty()) return obj;
+    if (!(obj instanceof Optional) || ((Optional) obj).isEmpty()) return obj;
 	return Optional.of(iso1(((Optional) obj).get(), ty));
   }
 

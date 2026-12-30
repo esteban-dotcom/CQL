@@ -27,6 +27,7 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
 
@@ -66,26 +67,24 @@ public final class QueryExpRext extends QueryExp {
   public int hashCode() {
     final int prime = 31;
     int result = 1;
-    result = prime * result + (Q1.hashCode());
-    result = prime * result + (Q2.hashCode());
-    result = prime * result + (options.hashCode());
-    return result;
+    result = prime * result + Q1.hashCode();
+    result = prime * result + Q2.hashCode();
+    return prime * result + options.hashCode();
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (!(obj instanceof QueryExpRext other)) return false;
-    if (Q1 == null) {
-      if (other.Q1 != null) return false;
-    } else if (!Q1.equals(other.Q1)) return false;
-    if (Q2 == null) {
-      if (other.Q2 != null) return false;
-    } else if (!Q2.equals(other.Q2)) return false;
-    if (options == null) {
-      if (other.options != null) return false;
-    } else if (!options.equals(other.options)) return false;
+    if (obj == null || !(obj instanceof QueryExpRext other)) return false;
+    if (!Objects.equals(Q1, other.Q1)) {
+      return false;
+    }
+    if (!Objects.equals(Q2, other.Q2)) {
+      return false;
+    }
+    if (!Objects.equals(options, other.options)) {
+      return false;
+    }
     return true;
   }
 
@@ -215,7 +214,7 @@ public final class QueryExpRext extends QueryExp {
                 Chc<String, Pair<ID, Att>>>
             tX = new EvalTransform<>(qAB, t, ops);
 
-        Term v = tX.trans(Term.Sk(Chc.inLeft(("_y_"))));
+        Term v = tX.trans(Term.Sk(Chc.inLeft("_y_")));
 
         // tX.trans(v)
 

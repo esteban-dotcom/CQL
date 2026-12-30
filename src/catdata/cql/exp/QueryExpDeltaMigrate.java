@@ -22,6 +22,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
 
@@ -62,23 +63,21 @@ public final class QueryExpDeltaMigrate extends QueryExp {
   public int hashCode() {
     final int prime = 3;
     int result = 1;
-    result = prime * result + ((F == null) ? 0 : F.hashCode());
-    result = prime * result + ((Q == null) ? 0 : Q.hashCode());
-    return result;
+    result = prime * result + (F == null ? 0 : F.hashCode());
+    return prime * result + (Q == null ? 0 : Q.hashCode());
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (!(obj instanceof QueryExpDeltaEval)) return false;
+    if (obj == null || !(obj instanceof QueryExpDeltaEval)) return false;
     var other = (QueryExpDeltaMigrate) obj;
-    if (F == null) {
-      if (other.F != null) return false;
-    } else if (!F.equals(other.F)) return false;
-    if (Q == null) {
-      if (other.Q != null) return false;
-    } else if (!Q.equals(other.Q)) return false;
+    if (!Objects.equals(F, other.F)) {
+      return false;
+    }
+    if (!Objects.equals(Q, other.Q)) {
+      return false;
+    }
     return true;
   }
 
@@ -180,7 +179,7 @@ public final class QueryExpDeltaMigrate extends QueryExp {
         new THashMap<>();
     Map<Fk, Map<String, Term<String, String, Sym, Fk, Att, String, String>>> sks = new THashMap<>();
 
-    var v = ("v");
+    var v = "v";
     for (var en : F0.src.ens) {
       LinkedHashMap<String, Chc<String, String>> fr = new LinkedHashMap<>();
       fr.put(v, Chc.inLeft(F0.ens.get(en)));

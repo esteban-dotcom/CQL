@@ -191,7 +191,8 @@ public class NraViewer {
 
       int col = 0;
       for (var k : t.t.entrySet()) {
-        colNames[col++] = k.getKey();
+        colNames[col] = k.getKey();
+		col++;
       }
 
       int r = 0;
@@ -201,7 +202,8 @@ public class NraViewer {
           if (k.getValue().isPresent()) {
             throw new RuntimeException("Not totally shredded");
           }
-          rowData[r][col++] = o.get(k.getKey());
+          rowData[r][col] = o.get(k.getKey());
+		  col++;
         }
         r++;
       }
@@ -210,7 +212,7 @@ public class NraViewer {
               BorderFactory.createEtchedBorder(),
               e.getKey().toString(),
               rowData,
-              JLabel.CENTER,
+              SwingConstants.CENTER,
               colNames);
       ret.add(tbl);
     }
@@ -222,7 +224,7 @@ public class NraViewer {
     Map<NRel, Set<Map>> ret = new HashMap<>();
     ret.put(t, s);
 
-    int[] ref = new int[] {0};
+    int[] ref = {0};
     while (true) {
       Map<NRel, Set<Map>> ret2 = new HashMap<>();
       for (var e : ret.entrySet()) {
@@ -306,22 +308,23 @@ public class NraViewer {
 
     int col = 0;
     for (var k : t.t.entrySet()) {
-      colNames[col++] = k.getKey();
+      colNames[col] = k.getKey();
+	  col++;
     }
 
     int r = 0;
     for (var o : s) {
       col = 0;
       for (var k : t.t.entrySet()) {
-        rowData[r][col++] =
+        rowData[r][col] =
             !k.getValue().isPresent()
                 ? new JLabel((String) o.get(k.getKey()))
                 : conv(k.getValue().get(), o.get(k.getKey()));
+		col++;
       }
       r++;
     }
 
-    @SuppressWarnings("serial")
     JTable tbl =
         new JTable(rowData, colNames) {
           @Override
@@ -478,9 +481,9 @@ public class NraViewer {
   static final Parser<Integer> NUMBER = IntegerLiteral.PARSER.map(Integer::valueOf);
 
   private static final String[] ops =
-      new String[] {",", ".", ";", ":", "{", "}", "(", ")", "=", "->", "+", "*", "^", "|"};
+      {",", ".", ";", ":", "{", "}", "(", ")", "=", "->", "+", "*", "^", "|"};
 
-  private static final String[] res = new String[] {"set", "string"};
+  private static final String[] res = {"set", "string"};
 
   private static final Terminals RESERVED = Terminals.caseSensitive(ops, res);
 

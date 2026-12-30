@@ -12,6 +12,7 @@ import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
@@ -20,13 +21,25 @@ import java.util.stream.Collectors;
 public final class Mapping<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Semantics {
 
   public static String coq(String s) {
-    if (s.equals("+")) return "plus";
-    if (s.equals("*")) return "times";
-    if (s.equals("-")) return "minus";
-    if (s.equals("/")) return "divide";
+    switch (s) {
+	case "+" -> {
+		return "plus";
+	}
+	case "*" -> {
+		return "times";
+	}
+	case "-" -> {
+		return "minus";
+	}
+	case "/" -> {
+		return "divide";
+	}
+	case null, default -> {
+	}
+	}
     if (s.isEmpty()) return "";
     s = s.replaceAll("[^a-zA-Z0-9]", "");
-    if (!Character.isAlphabetic(s.charAt(0))) s = ("cql" + s);
+    if (!Character.isAlphabetic(s.charAt(0))) s = "cql" + s;
     return s;
   }
 
@@ -43,7 +56,7 @@ public final class Mapping<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements S
   public static <Ty> String toCoq(Map<String, Ty> m) {
     var ret = "";
     for (var x : m.entrySet()) {
-      ret += "(" + (coq(x.getKey()) + " : " + coq(x.getValue().toString())) + ")";
+      ret += "(" + coq(x.getKey()) + " : " + coq(x.getValue().toString()) + ")";
     }
     if (!ret.isEmpty()) ret = "forall " + ret + ", ";
     return ret;
@@ -51,7 +64,7 @@ public final class Mapping<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements S
 
   public static <Ty> String toCoq(String s, Ty m) {
     var ret = "";
-    ret += "(" + (coq(s) + " : " + coq(m.toString())) + ")";
+    ret += "(" + coq(s) + " : " + coq(m.toString()) + ")";
     if (!ret.isEmpty()) ret = "forall " + ret + ", ";
     return ret;
   }
@@ -67,11 +80,11 @@ public final class Mapping<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements S
           "Parameter "
               + coq(x.getKey().toString())
               + " : "
-              + (Util.sep(
+              + Util.sep(
                   x.getValue().first.stream()
-                      .map((y) -> coq(y.toString()))
+                      .map(y -> coq(y.toString()))
                       .collect(Collectors.toList()),
-                  " * "))
+                  " * ")
               + (x.getValue().first.isEmpty() ? " " : " -> ")
               + coq(x.getValue().second.toString())
               + ".\n");
@@ -80,13 +93,13 @@ public final class Mapping<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements S
     var sb2 = new StringBuffer();
     Set<String> sb3 = new HashSet<>();
 
-    Function<Att2, En2> fk1 = (k) -> dst.atts.get(k).first;
-    Function<Fk2, En2> fk2 = (k) -> dst.fks.get(k).first;
+    Function<Att2, En2> fk1 = k -> dst.atts.get(k).first;
+    Function<Fk2, En2> fk2 = k -> dst.fks.get(k).first;
 
     for (var x : src.typeSide.eqs) {
       sb.append(
           "Axiom ax"
-              + (i++)
+              + i
               + " : "
               + toCoq(x.first)
               + " "
@@ -94,6 +107,7 @@ public final class Mapping<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements S
               + " = "
               + coq(x.third.convert(), sb3, fk1, fk2, "")
               + ".\n");
+	  i++;
     }
     for (var en : dst.ens) {
       sb2.append("Parameter " + coq(en.toString()) + " : Set.\n");
@@ -128,7 +142,7 @@ public final class Mapping<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements S
     for (var x : dst.eqs) {
       sb2.append(
           "Axiom ax"
-              + (i++)
+              + i
               + " : "
               + toCoq(x.first.first, x.first.second)
               + " "
@@ -136,6 +150,7 @@ public final class Mapping<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements S
               + " = "
               + coq(x.third, sb3, fk1, fk2, "")
               + ".\n");
+	  i++;
     }
 
     for (var en : src.ens) {
@@ -181,13 +196,13 @@ public final class Mapping<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements S
                 + ".\n");
       }
     }
-    Function<Att1, En1> fk1x = (k) -> src.atts.get(k).first;
-    Function<Fk1, En1> fk2x = (k) -> src.fks.get(k).first;
+    Function<Att1, En1> fk1x = k -> src.atts.get(k).first;
+    Function<Fk1, En1> fk2x = k -> src.fks.get(k).first;
 
     for (var x : src.eqs) {
       sb2.append(
           "Conjecture conj"
-              + (i++)
+              + i
               + " : "
               + toCoq(x.first.first, ens.get(x.first.second))
               + " "
@@ -195,6 +210,7 @@ public final class Mapping<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements S
               + " = "
               + coq(x.third, sb3, fk1x, fk2x, "t_")
               + ".\n");
+	  i++;
     }
 
     return sb.toString() + Util.sep(sb3, "\n") + "\n" + sb2.toString();
@@ -232,7 +248,7 @@ public final class Mapping<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements S
 
     Set<Chc<En1, En2>> ens2 = Chc.or(src.ens, dst.ens);
     var atts2 =
-        or(src.atts, dst.atts); 
+        or(src.atts, dst.atts);
     Map<Chc<Chc<Fk1, Fk2>, En1>, Pair<Chc<En1, En2>, Chc<En1, En2>>> fks2 = or2(src.fks, dst.fks);
     Set<
             Triple<
@@ -269,7 +285,7 @@ public final class Mapping<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements S
 
       eqs2.add(new Triple<>(new Pair<>(eq.first.first, Chc.inRight(eq.first.second)), t1, t2));
     }
-    var xxx = ("x");
+    var xxx = "x";
     for (var a : src.fks.keySet()) {
       var v = src.fks.get(a).first;
       var w = src.fks.get(a).second;
@@ -471,9 +487,7 @@ public final class Mapping<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements S
 
   public synchronized <Gen, Sk> Term<Ty, En2, Sym, Fk2, Att2, Gen, Sk> trans(
       Term<Ty, En1, Sym, Fk1, Att1, Gen, Sk> term) {
-    if (term.var != null) {
-      return term.convert();
-    } else if (term.obj() != null) {
+    if (term.var != null || term.obj() != null) {
       return term.convert();
     } else if (term.gen() != null) {
       return Term.Gen(term.gen());
@@ -520,7 +534,7 @@ public final class Mapping<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements S
       fks.put(fk, new Pair<>(s.fks.get(fk).first, Collections.singletonList(fk)));
     }
     Map<Att, Triple<String, En, Term<Ty, En, Sym, Fk, Att, Void, Void>>> atts = Util.mk();
-    var v = ("v");
+    var v = "v";
     for (var att : s.atts.keySet()) {
       atts.put(att, new Triple<>(v, s.atts.get(att).first, Term.Att(att, Term.Var(v))));
     }
@@ -600,7 +614,7 @@ public final class Mapping<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements S
                 + " as expected");
       }
     }
-    var v = ("v");
+    var v = "v";
 
     for (var fk1 : src.fks.keySet()) {
       var p = fks.get(fk1);
@@ -691,37 +705,29 @@ public final class Mapping<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements S
 
   @Override
   public int hashCode() {
-    int prime = 31;
-    int result = 1;
-    result = prime * result + ((atts == null) ? 0 : atts.hashCode());
-    result = prime * result + ((dst == null) ? 0 : dst.hashCode());
-    result = prime * result + ((ens == null) ? 0 : ens.hashCode());
-    result = prime * result + ((fks == null) ? 0 : fks.hashCode());
-    result = prime * result + ((src == null) ? 0 : src.hashCode());
-    return result;
+    return Objects.hash(atts, dst, ens, fks, src);
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (getClass() != obj.getClass()) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     Mapping<?, ?, ?, ?, ?, ?, ?, ?> other = (Mapping<?, ?, ?, ?, ?, ?, ?, ?>) obj;
-    if (atts == null) {
-      if (other.atts != null) return false;
-    } else if (!atts.equals(other.atts)) return false;
-    if (dst == null) {
-      if (other.dst != null) return false;
-    } else if (!dst.equals(other.dst)) return false;
-    if (ens == null) {
-      if (other.ens != null) return false;
-    } else if (!ens.equals(other.ens)) return false;
-    if (fks == null) {
-      if (other.fks != null) return false;
-    } else if (!fks.equals(other.fks)) return false;
-    if (src == null) {
-      if (other.src != null) return false;
-    } else if (!src.equals(other.src)) return false;
+    if (!Objects.equals(atts, other.atts)) {
+      return false;
+    }
+    if (!Objects.equals(dst, other.dst)) {
+      return false;
+    }
+    if (!Objects.equals(ens, other.ens)) {
+      return false;
+    }
+    if (!Objects.equals(fks, other.fks)) {
+      return false;
+    }
+    if (!Objects.equals(src, other.src)) {
+      return false;
+    }
     return true;
   }
 

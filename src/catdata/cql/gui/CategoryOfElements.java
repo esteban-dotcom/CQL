@@ -69,7 +69,8 @@ public class CategoryOfElements<Node, Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> {
         for (var fk : I.schema().fksFrom(n)) {
           var y = I.algebra().fk(fk, x);
           g2.addEdge(
-              new Pair<>(fk, j++), new Pair<>(n, x), new Pair<>(I.schema().fks.get(fk).second, y));
+              new Pair<>(fk, j), new Pair<>(n, x), new Pair<>(I.schema().fks.get(fk).second, y));
+		  j++;
         }
       }
     }
@@ -100,8 +101,8 @@ public class CategoryOfElements<Node, Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> {
 
     for (var n : sgv.getVertices()) {
       var s = map0.get(n);
-      var columnNames = new Object[s.keySet().size()];
-      var rowData = new Object[1][s.keySet().size()];
+      var columnNames = new Object[s.size()];
+      var rowData = new Object[1][s.size()];
 
       int i = 0;
       for (var a : s.keySet()) {
@@ -120,7 +121,7 @@ public class CategoryOfElements<Node, Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> {
       cards.add(p, n.second.toString());
     }
     cards.add(new JPanel(), "blank");
-    var cl = (CardLayout) (cards.getLayout());
+    var cl = (CardLayout) cards.getLayout();
     cl.show(cards, "blank");
 
     pane.add(new GraphZoomScrollPane(vv));
@@ -141,8 +142,7 @@ public class CategoryOfElements<Node, Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> {
       JPanel ret;
       var
           g = build();
-      ret = g.first.getVertexCount() == 0 ? new JPanel() : doView(c, g.first, g.second);
-      return ret;
+      return g.first.getVertexCount() == 0 ? new JPanel() : doView(c, g.first, g.second);
     } catch (Exception e) {
       e.printStackTrace();
       var p = new JPanel(new GridLayout(1, 1));

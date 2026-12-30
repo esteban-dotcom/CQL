@@ -145,7 +145,8 @@ public class GuiUtil {
     c.weighty = 1;
     // c.gridwidth = 1;
     // c.weighty = 1;
-    c.gridy = i++;
+    c.gridy = i;
+	i++;
     c.anchor = GridBagConstraints.NORTHWEST;
     c.fill = GridBagConstraints.VERTICAL;
     ret.add(new JLabel(""), c);
@@ -158,7 +159,6 @@ public class GuiUtil {
     return p;
   }
 
-  @SuppressWarnings("serial")
   public static JPanel makeTable(
       Border b, String border, Object[][] rowData, int align, Object... colNames) {
     return makeTable2(b, border, rowData, align, colNames).first;
@@ -268,7 +268,6 @@ public class GuiUtil {
     return new Pair<>(p, t);
   }
 
-  @SuppressWarnings("serial")
   public static JComponent makeBoldHeaderTable(
       Collection<String> atts,
       Border b,
@@ -386,7 +385,7 @@ public class GuiUtil {
       int extentHeight = viewport.getExtentSize().height;
       int viewHeight = viewport.getViewSize().height;
 
-      int y = Math.max(0, r.y - ((extentHeight - r.height) / 2));
+      int y = Math.max(0, r.y - (extentHeight - r.height) / 2);
       // double y = Math.max(0, r.getY() - ((extentHeight - r.getHeight()) / 2));
       y = Math.min(y, viewHeight - extentHeight);
 
@@ -495,11 +494,9 @@ public class GuiUtil {
             if (bar.getValue() == 0 && previousValue == 0) {
               parent.dispatchEvent(cloneEvent(e));
             }
-          } else {
-            if (bar.getValue() == getMax() && previousValue == getMax()) {
-              parent.dispatchEvent(cloneEvent(e));
-            }
-          }
+          } else if (bar.getValue() == getMax() && previousValue == getMax()) {
+		    parent.dispatchEvent(cloneEvent(e));
+		  }
           previousValue = bar.getValue();
         }
         /*

@@ -50,15 +50,13 @@ public final class TransExpId<Gen, Sk, X, Y> extends TransExp<Gen, Sk, Gen, Sk, 
     int prime = 31;
     int result = 1;
     result = prime * result + inst.hashCode();
-    result = prime * result + inst2.hashCode();
-    return result;
+    return prime * result + inst2.hashCode();
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (getClass() != obj.getClass()) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     TransExpId<?, ?, ?, ?> other = (TransExpId<?, ?, ?, ?>) obj;
     return inst.equals(other.inst) && inst2.equals(other.inst2);
   }
@@ -91,13 +89,13 @@ public final class TransExpId<Gen, Sk, X, Y> extends TransExp<Gen, Sk, Gen, Sk, 
       throw new RuntimeException("Schema mismatch: " + sch + " and " + sch2);
     }
     if (inst instanceof InstExpVar && inst2.get() instanceof InstExpVar) {
-      if (!((G.prog.exps.get(((InstExpVar) inst).var) instanceof InstExpSigma)
-          || (G.prog.exps.get(((InstExpVar) inst).var) instanceof InstExpRaw))) {
+      if (!(G.prog.exps.get(((InstExpVar) inst).var) instanceof InstExpSigma
+          || G.prog.exps.get(((InstExpVar) inst).var) instanceof InstExpRaw)) {
         throw new RuntimeException(
             inst + " not bound to a literal or sigma instance, as required for inclusion.");
       }
-      if (!((G.prog.exps.get(((InstExpVar) inst2.get()).var) instanceof InstExpSigma)
-          || (G.prog.exps.get(((InstExpVar) inst2.get()).var) instanceof InstExpRaw))) {
+      if (!(G.prog.exps.get(((InstExpVar) inst2.get()).var) instanceof InstExpSigma
+          || G.prog.exps.get(((InstExpVar) inst2.get()).var) instanceof InstExpRaw)) {
         throw new RuntimeException(
             inst2.get() + " not bound to a literal instance, as required for inclusion.");
       }

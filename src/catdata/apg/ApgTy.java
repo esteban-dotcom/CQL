@@ -6,6 +6,7 @@ import gnu.trove.map.hash.TCustomHashMap;
 import gnu.trove.strategy.HashingStrategy;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.Objects;
 import java.util.function.Function;
 
 public class ApgTy<L> {
@@ -89,27 +90,25 @@ public class ApgTy<L> {
     final int prime = 31;
     int result = 1;
     result = prime * result + (all ? 1231 : 1237);
-    result = prime * result + ((b == null) ? 0 : b.hashCode());
-    result = prime * result + ((l == null) ? 0 : l.hashCode());
-    result = prime * result + ((m == null) ? 0 : m.hashCode());
-    return result;
+    result = prime * result + (b == null ? 0 : b.hashCode());
+    result = prime * result + (l == null ? 0 : l.hashCode());
+    return prime * result + (m == null ? 0 : m.hashCode());
   }
 
   public boolean equals2(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (getClass() != obj.getClass()) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     var other = (ApgTy) obj;
     if (all != other.all) return false;
-    if (b == null) {
-      if (other.b != null) return false;
-    } else if (!b.equals(other.b)) return false;
-    if (l == null) {
-      if (other.l != null) return false;
-    } else if (!l.equals(other.l)) return false;
-    if (m == null) {
-      if (other.m != null) return false;
-    } else if (!m.equals(other.m)) return false;
+    if (!Objects.equals(b, other.b)) {
+      return false;
+    }
+    if (!Objects.equals(l, other.l)) {
+      return false;
+    }
+    if (!Objects.equals(m, other.m)) {
+      return false;
+    }
     return true;
   }
 
@@ -135,10 +134,8 @@ public class ApgTy<L> {
       for (var x : m.entrySet()) {
         x.getValue().validate(dst);
       }
-    } else if (l != null) {
-      if (!dst.schema.containsKey(l)) {
+    } else if ((l != null) && !dst.schema.containsKey(l)) {
         throw new RuntimeException("Not a schema abel: " + l);
       }
-    }
   }
 }

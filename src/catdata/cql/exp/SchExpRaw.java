@@ -29,6 +29,7 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
@@ -92,20 +93,20 @@ public final class SchExpRaw extends SchExp implements Raw {
       eqs0.addAll(v.eqs);
     }
 
-    col.getEns().addAll(ens.stream().map(x -> (x)).collect(Collectors.toList()));
+    col.getEns().addAll(ens.stream().map(x -> x).collect(Collectors.toList()));
     col.fks().putAll(conv1(fks));
     col.atts().putAll(conv2(atts));
 
     for (var eq : t_eqs) {
       try {
         Map<String, Chc<String, String>> ctx =
-            Collections.singletonMap(eq.first, eq.second == null ? null : Chc.inRight((eq.second)));
+            Collections.singletonMap(eq.first, eq.second == null ? null : Chc.inRight(eq.second));
 
         var
             eq0 =
                 RawTerm.infer1x(ctx, eq.third, eq.fourth, null, col.convert(), "", ts.js).first3();
 
-        var eee = (eq.first);
+        var eee = eq.first;
         var v = eq0.first.get(eee);
         if (v.left) {
           throw new RuntimeException(eq.first + " has type " + v.l + " which is not an entity");
@@ -121,7 +122,7 @@ public final class SchExpRaw extends SchExp implements Raw {
       }
     }
     var vv = "v";
-    var var = (vv);
+    var var = vv;
     for (var eq : p_eqs) {
       var a = eq.first;
       var b = eq.second;
@@ -131,7 +132,7 @@ public final class SchExpRaw extends SchExp implements Raw {
       }
       eqs0.add(
           new Triple<>(
-              new Pair<>(var, (a.get(0))),
+              new Pair<>(var, a.get(0)),
               toFk(a, col, var).convert(),
               toFk(b, col, var).convert()));
     }
@@ -157,7 +158,7 @@ public final class SchExpRaw extends SchExp implements Raw {
     var it = a.iterator();
     var x = it.next();
     Term<Void, String, Void, Fk, Void, Void, Void> ret = Term.Var(var);
-    var en = (x);
+    var en = x;
     while (it.hasNext()) {
       if (!col.getEns().contains(en)) {
         throw new RuntimeException(
@@ -182,7 +183,7 @@ public final class SchExpRaw extends SchExp implements Raw {
   private static Map<Att, Pair<String, String>> conv2(Set<Pair<String, Pair<String, String>>> map) {
     Map<Att, Pair<String, String>> ret = Util.mk();
     for (var p : map) {
-      ret.put(Att.Att((p.second.first), p.first), new Pair<>((p.second.first), p.second.second));
+      ret.put(Att.Att(p.second.first, p.first), new Pair<>(p.second.first, p.second.second));
     }
     return ret;
   }
@@ -190,7 +191,7 @@ public final class SchExpRaw extends SchExp implements Raw {
   private static Map<Fk, Pair<String, String>> conv1(Set<Pair<String, Pair<String, String>>> map) {
     Map<Fk, Pair<String, String>> ret = Util.mk();
     for (var p : map) {
-      var z = Fk.Fk((p.second.first), p.first);
+      var z = Fk.Fk(p.second.first, p.first);
       if (ret.containsKey(z)) {
         throw new RuntimeException(
             "Duplicate column on same table: " + z + " on " + p.second.first);
@@ -254,7 +255,7 @@ public final class SchExpRaw extends SchExp implements Raw {
     if (!atts.isEmpty()) {
       sb.append("\tattributes");
       temp = new LinkedList<>();
-      for (var sym : Util.alphabetical((atts))) {
+      for (var sym : Util.alphabetical(atts)) {
         temp.add(sym.first + " : " + sym.second.first + " -> " + sym.second.second);
       }
       sb.append("\n\t\t").append(Util.sep(temp, "\n\t\t")).append("\n");
@@ -284,49 +285,38 @@ public final class SchExpRaw extends SchExp implements Raw {
 
   @Override
   public int hashCode() {
-    int prime = 31;
-    int result = 1;
-    result = prime * result + ((atts == null) ? 0 : atts.hashCode());
-    result = prime * result + ((ens == null) ? 0 : ens.hashCode());
-    result = prime * result + ((fks == null) ? 0 : fks.hashCode());
-    result = prime * result + ((imports == null) ? 0 : imports.hashCode());
-    result = prime * result + ((options == null) ? 0 : options.hashCode());
-    result = prime * result + ((p_eqs == null) ? 0 : p_eqs.hashCode());
-    result = prime * result + ((t_eqs == null) ? 0 : t_eqs.hashCode());
-    result = prime * result + ((typeSide == null) ? 0 : typeSide.hashCode());
-    return result;
+    return Objects.hash(atts, ens, fks, imports, options, p_eqs, t_eqs, typeSide);
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (getClass() != obj.getClass()) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     var other = (SchExpRaw) obj;
-    if (atts == null) {
-      if (other.atts != null) return false;
-    } else if (!atts.equals(other.atts)) return false;
-    if (ens == null) {
-      if (other.ens != null) return false;
-    } else if (!ens.equals(other.ens)) return false;
-    if (fks == null) {
-      if (other.fks != null) return false;
-    } else if (!fks.equals(other.fks)) return false;
-    if (imports == null) {
-      if (other.imports != null) return false;
-    } else if (!imports.equals(other.imports)) return false;
-    if (options == null) {
-      if (other.options != null) return false;
-    } else if (!options.equals(other.options)) return false;
-    if (p_eqs == null) {
-      if (other.p_eqs != null) return false;
-    } else if (!p_eqs.equals(other.p_eqs)) return false;
-    if (t_eqs == null) {
-      if (other.t_eqs != null) return false;
-    } else if (!t_eqs.equals(other.t_eqs)) return false;
-    if (typeSide == null) {
-      if (other.typeSide != null) return false;
-    } else if (!typeSide.equals(other.typeSide)) return false;
+    if (!Objects.equals(atts, other.atts)) {
+      return false;
+    }
+    if (!Objects.equals(ens, other.ens)) {
+      return false;
+    }
+    if (!Objects.equals(fks, other.fks)) {
+      return false;
+    }
+    if (!Objects.equals(imports, other.imports)) {
+      return false;
+    }
+    if (!Objects.equals(options, other.options)) {
+      return false;
+    }
+    if (!Objects.equals(p_eqs, other.p_eqs)) {
+      return false;
+    }
+    if (!Objects.equals(t_eqs, other.t_eqs)) {
+      return false;
+    }
+    if (!Objects.equals(typeSide, other.typeSide)) {
+      return false;
+    }
     return true;
   }
 
@@ -453,21 +443,21 @@ public final class SchExpRaw extends SchExp implements Raw {
     this.typeSide = typeSide;
 
     this.imports = new THashSet<>(imports);
-    this.ens = (new THashSet<>(ens));
-    this.fks = (new THashSet<>(fks));
+    this.ens = new THashSet<>(ens);
+    this.fks = new THashSet<>(fks);
     if (this.fks.size() != fks.size()) {
       throw new RuntimeException("Error: schema literal contains duplicate foreign keys.");
     }
     this.atts =
-        (atts.stream()
+        atts.stream()
             .map(x -> new Pair<>(x.first, new Pair<>(x.second.first, x.second.second)))
-            .collect(Collectors.toSet()));
+            .collect(Collectors.toSet());
     if (this.atts.size() != atts.size()) {
       throw new RuntimeException("Error: schema literal contains duplicate attributes: " + atts);
     }
-    this.p_eqs = (new THashSet<>(list));
+    this.p_eqs = new THashSet<>(list);
 
-    this.t_eqs = (new THashSet<>(list2));
+    this.t_eqs = new THashSet<>(list2);
     this.options = Util.toMapSafely(options);
     // Util.toMapSafely(fks); // check no dups here rather than wait until eval
     // Util.toMapSafely(atts);

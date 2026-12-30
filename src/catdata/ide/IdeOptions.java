@@ -210,8 +210,8 @@ public class IdeOptions {
   private static int size(boolean onlyColors) {
     int i = 0;
     for (var o : IdeOption.values()) {
-      if ((onlyColors && o.type == IdeOptionType.COLOR)
-          || (!onlyColors && o.type != IdeOptionType.COLOR)) {
+      if (onlyColors && o.type == IdeOptionType.COLOR
+          || !onlyColors && o.type != IdeOptionType.COLOR) {
         i++;
       }
     }
@@ -364,7 +364,8 @@ public class IdeOptions {
         var items = new String[UIManager.getInstalledLookAndFeels().length + 1];
         int i = 0;
         for (var k : UIManager.getInstalledLookAndFeels()) {
-          items[i++] = k.getClassName();
+          items[i] = k.getClassName();
+		  i++;
         }
         items[i] = "com.formdev.flatlaf.FlatLightLaf";
         JComboBox<String> lfb = new JComboBox<>(items);
@@ -791,7 +792,7 @@ public class IdeOptions {
 	  case OPERATOR_COLOR -> "Operator color";
 	  default -> Util.anomaly();
 	  };
-     
+
     }
   }
 

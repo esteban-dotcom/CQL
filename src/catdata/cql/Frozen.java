@@ -69,7 +69,7 @@ public class Frozen<Ty, En1, Sym, Fk1, Att1>
     this.gens = new LinkedHashMap<>();
     this.sks = new LinkedHashMap<>();
     this.order = order; // new ArrayList<>(order);
-    // Collections.reverse(this.order); 
+    // Collections.reverse(this.order);
     for (var v : gens.keySet()) {
       var t = gens.get(v);
       if (t.left) {
@@ -186,7 +186,7 @@ public class Frozen<Ty, En1, Sym, Fk1, Att1>
         cost2 = I.algebra().size(gens.get(vr));
         sel = estimateSelectivity(vl, vr, selectivities);
       }
-      cost *= (sel * cost2);
+      cost *= sel * cost2;
       vl.add(vr);
     }
     return cost;
@@ -200,7 +200,7 @@ public class Frozen<Ty, En1, Sym, Fk1, Att1>
     Map<Pair<String, String>, Float> ret = new THashMap<>();
     gens()
         .keySet(
-            (v1) -> gens().keySet((v2) -> ret.put(new Pair<>(v1, v2), 1f)));
+            v1 -> gens().keySet((v2) -> ret.put(new Pair<>(v1, v2), 1f)));
     for (var
         eq : eqs) {
       Set<String> l = new THashSet<>();

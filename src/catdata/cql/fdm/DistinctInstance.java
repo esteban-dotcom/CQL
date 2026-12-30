@@ -113,7 +113,7 @@ public class DistinctInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
 
     for (; ; ) {
 
-      boolean[] changed = new boolean[] {false};
+      boolean[] changed = {false};
       // System.out.println("round start");
 
       for (var en : I.schema().ens) {
@@ -220,7 +220,7 @@ public class DistinctInstance<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y>
 
   @Override
   public DP<Ty, En, Sym, Fk, Att, Gen, Sk> dp() {
-    return new DP<Ty, En, Sym, Fk, Att, Gen, Sk>() {
+    return new DP<>() {
 
       @Override
       public String toStringProver() {

@@ -20,6 +20,7 @@ import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
 
@@ -41,7 +42,7 @@ public abstract class GraphExp extends Exp<Graph<String, String>> {
     return resolve(env.prog);
   }
 
-  @SuppressWarnings({"rawtypes", "unchecked"})
+  @SuppressWarnings({})
   @Override
   public Exp<Graph<String, String>> Var(String v) {
     return new GraphExpVar(v);
@@ -121,36 +122,30 @@ public abstract class GraphExp extends Exp<Graph<String, String>> {
 
     @Override
     public int hashCode() {
-      int prime = 31;
-      int result = 1;
-      result = prime * result + ((edges == null) ? 0 : edges.hashCode());
-      result = prime * result + ((imports == null) ? 0 : imports.hashCode());
-      result = prime * result + ((nodes == null) ? 0 : nodes.hashCode());
-      return result;
+      return Objects.hash(edges, imports, nodes);
     }
 
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if (obj == null) return false;
-      if (getClass() != obj.getClass()) return false;
+      if (obj == null || getClass() != obj.getClass()) return false;
       var other = (GraphExpRaw) obj;
-      if (edges == null) {
-        if (other.edges != null) return false;
-      } else if (!edges.equals(other.edges)) return false;
-      if (imports == null) {
-        if (other.imports != null) return false;
-      } else if (!imports.equals(other.imports)) return false;
-      if (nodes == null) {
-        if (other.nodes != null) return false;
-      } else if (!nodes.equals(other.nodes)) return false;
+      if (!Objects.equals(edges, other.edges)) {
+        return false;
+      }
+      if (!Objects.equals(imports, other.imports)) {
+        return false;
+      }
+      if (!Objects.equals(nodes, other.nodes)) {
+        return false;
+      }
       return true;
     }
 
     @Override
     public synchronized Graph<String, String> resolve(Program<Exp<?>> G) {
-      var nodes = (new THashSet<>(this.nodes));
-      var edges = (new THashMap<>(this.edges));
+      var nodes = new THashSet<>(this.nodes);
+      var edges = new THashMap<>(this.edges);
       for (var s : imports) {
         var g = s.resolve(G);
         nodes.addAll(g.dmg.nodes);
@@ -227,12 +222,11 @@ public abstract class GraphExp extends Exp<Graph<String, String>> {
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if (obj == null) return false;
-      if (getClass() != obj.getClass()) return false;
+      if (obj == null || getClass() != obj.getClass()) return false;
       var other = (GraphExpLiteral) obj;
-      if (graph == null) {
-        if (other.graph != null) return false;
-      } else if (!graph.equals(other.graph)) return false;
+      if (!Objects.equals(graph, other.graph)) {
+        return false;
+      }
       return true;
     }
 
@@ -290,12 +284,11 @@ public abstract class GraphExp extends Exp<Graph<String, String>> {
     @Override
     public boolean equals(Object obj) {
       if (this == obj) return true;
-      if (obj == null) return false;
-      if (getClass() != obj.getClass()) return false;
+      if (obj == null || getClass() != obj.getClass()) return false;
       var other = (GraphExpVar) obj;
-      if (var == null) {
-        if (other.var != null) return false;
-      } else if (!var.equals(other.var)) return false;
+      if (!Objects.equals(var, other.var)) {
+        return false;
+      }
       return true;
     }
 

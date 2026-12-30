@@ -22,6 +22,7 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
 import javax.swing.JOptionPane;
@@ -62,27 +63,25 @@ public final class PragmaExpCheck<X, Y> extends PragmaExp {
   public int hashCode() {
     final int prime = 31;
     int result = 1;
-    result = prime * result + ((C == null) ? 0 : C.hashCode());
-    result = prime * result + ((I == null) ? 0 : I.hashCode());
-    result = prime * result + ((I == null) ? 0 : ops.hashCode());
-    return result;
+    result = prime * result + (C == null ? 0 : C.hashCode());
+    result = prime * result + (I == null ? 0 : I.hashCode());
+    return prime * result + (I == null ? 0 : ops.hashCode());
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (getClass() != obj.getClass()) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     PragmaExpCheck<?, ?> other = (PragmaExpCheck<?, ?>) obj;
-    if (C == null) {
-      if (other.C != null) return false;
-    } else if (!C.equals(other.C)) return false;
-    if (I == null) {
-      if (other.I != null) return false;
-    } else if (!I.equals(other.I)) return false;
-    if (ops == null) {
-      if (other.ops != null) return false;
-    } else if (!ops.equals(other.ops)) return false;
+    if (!Objects.equals(C, other.C)) {
+      return false;
+    }
+    if (!Objects.equals(I, other.I)) {
+      return false;
+    }
+    if (!Objects.equals(ops, other.ops)) {
+      return false;
+    }
     return true;
   }
 
@@ -133,7 +132,7 @@ public final class PragmaExpCheck<X, Y> extends PragmaExp {
           var xxx =
               outPath.isBlank()
                   ? "Set check_command_export_file=true to record failing rows"
-                  : ("See " + outPath + " for failing rows");
+                  : "See " + outPath + " for failing rows";
           JOptionPane.showMessageDialog(null, "Not satisfied. " + xxx);
         }
 
@@ -152,8 +151,7 @@ public final class PragmaExpCheck<X, Y> extends PragmaExp {
                           Chc<X, Term<String, String, Sym, Fk, Att, String, String>>,
                           Chc<String, String>>>>
               t,
-          @SuppressWarnings("unused")
-              Instance<String, String, Sym, Fk, Att, String, String, X, Y> J) {
+          Instance<String, String, Sym, Fk, Att, String, String, X, Y> J) {
         Map<
                 Integer,
                 List<
@@ -222,7 +220,7 @@ public final class PragmaExpCheck<X, Y> extends PragmaExp {
 
       private String helper(
           String v, Chc<X, Term<String, String, Sym, Fk, Att, String, String>> x, ED ed) {
-        if (!(x.left)) {
+        if (!x.left) {
 			return x.r.toString();
 		}
 		var z = ed.As.get(v);

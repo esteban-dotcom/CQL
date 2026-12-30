@@ -43,9 +43,8 @@ public abstract class InstExpImport<Handle, Q> extends InstExp<String, String, S
     return raw;
   }
 
-  @SuppressWarnings("hiding")
   public static <En> String toGen(En en, String o, boolean b, String sep) {
-    return b ? (en + sep + o) : o;
+    return b ? en + sep + o : o;
   }
 
   public static String toGen(String en, String o, CqlOptions op) {
@@ -150,7 +149,7 @@ public abstract class InstExpImport<Handle, Q> extends InstExp<String, String, S
       }
       throw new RuntimeException(pre + exn.getMessage() + "\n\n" + getHelpStr());
     }
-    var sch2 = new Schema<String, String, Sym, Fk, Att>(xx, sch, op);
+    var sch2 = new Schema<>(xx, sch, op);
 
     ImportAlgebra<String, String, Sym, Fk, Att, String, String> alg =
         new ImportAlgebra<>(

@@ -25,6 +25,7 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -101,7 +102,7 @@ public final class TyExpRaw extends TyExp implements Raw {
     this.options = Util.toMapSafely(options);
 
     this.col = new CCollage<>();
-    col.tys().addAll(this.types.stream().map(x -> (x)).toList());
+    col.tys().addAll(this.types.stream().map(x -> x).toList());
     for (var x : this.functions) {
       col.syms().put(Sym.Sym(x.first, x.second), x.second);
     }
@@ -111,8 +112,8 @@ public final class TyExpRaw extends TyExp implements Raw {
     col.java_parsers().putAll(conv3(Util.toMapSafely(this.java_parser)));
     for (var kv :
         Util.toMapSafely(this.java_fns).entrySet()) {
-      List<String> l1 = kv.getValue().first.stream().map(x -> (x)).collect(Collectors.toList());
-      var zzz = new Pair<>(l1, (kv.getValue().second));
+      List<String> l1 = kv.getValue().first.stream().map(x -> x).collect(Collectors.toList());
+      var zzz = new Pair<>(l1, kv.getValue().second);
       var s = Sym.Sym(kv.getKey(), zzz);
       col.syms().put(s, zzz);
       col.java_fns().put(s, kv.getValue().third);
@@ -135,12 +136,12 @@ public final class TyExpRaw extends TyExp implements Raw {
           @SuppressWarnings("rawtypes") Collage col,
           String pre,
           CqlJs<String, Sym> js) {
-    return RawTerm.infer1x(Map0, e0, f, (Chc<String, String>) ((Object) expected), col, pre, js)
+    return RawTerm.infer1x(Map0, e0, f, (Chc<String, String>) (Object) expected, col, pre, js)
         .first3();
   }
 
   private static Map<String, String> conv3(Map<String, String> m) {
-    return Util.map(m, (x, y) -> new Pair<>((x), y));
+    return Util.map(m, Pair::new);
   }
 
   // private static Pair<List<String>, String> conv2(List<String> k, String v) {
@@ -227,49 +228,38 @@ public final class TyExpRaw extends TyExp implements Raw {
 
   @Override
   public int hashCode() {
-    int prime = 31;
-    int result = 1;
-    result = prime * result + ((eqs == null) ? 0 : eqs.hashCode());
-    result = prime * result + ((functions == null) ? 0 : functions.hashCode());
-    result = prime * result + ((imports == null) ? 0 : imports.hashCode());
-    result = prime * result + ((java_fns == null) ? 0 : java_fns.hashCode());
-    result = prime * result + ((java_parser == null) ? 0 : java_parser.hashCode());
-    result = prime * result + ((java_tys == null) ? 0 : java_tys.hashCode());
-    result = prime * result + ((options == null) ? 0 : options.hashCode());
-    result = prime * result + ((types == null) ? 0 : types.hashCode());
-    return result;
+    return Objects.hash(eqs, functions, imports, java_fns, java_parser, java_tys, options, types);
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (getClass() != obj.getClass()) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     var other = (TyExpRaw) obj;
-    if (eqs == null) {
-      if (other.eqs != null) return false;
-    } else if (!eqs.equals(other.eqs)) return false;
-    if (functions == null) {
-      if (other.functions != null) return false;
-    } else if (!functions.equals(other.functions)) return false;
-    if (imports == null) {
-      if (other.imports != null) return false;
-    } else if (!imports.equals(other.imports)) return false;
-    if (java_fns == null) {
-      if (other.java_fns != null) return false;
-    } else if (!java_fns.equals(other.java_fns)) return false;
-    if (java_parser == null) {
-      if (other.java_parser != null) return false;
-    } else if (!java_parser.equals(other.java_parser)) return false;
-    if (java_tys == null) {
-      if (other.java_tys != null) return false;
-    } else if (!java_tys.equals(other.java_tys)) return false;
-    if (options == null) {
-      if (other.options != null) return false;
-    } else if (!options.equals(other.options)) return false;
-    if (types == null) {
-      if (other.types != null) return false;
-    } else if (!types.equals(other.types)) return false;
+    if (!Objects.equals(eqs, other.eqs)) {
+      return false;
+    }
+    if (!Objects.equals(functions, other.functions)) {
+      return false;
+    }
+    if (!Objects.equals(imports, other.imports)) {
+      return false;
+    }
+    if (!Objects.equals(java_fns, other.java_fns)) {
+      return false;
+    }
+    if (!Objects.equals(java_parser, other.java_parser)) {
+      return false;
+    }
+    if (!Objects.equals(java_tys, other.java_tys)) {
+      return false;
+    }
+    if (!Objects.equals(options, other.options)) {
+      return false;
+    }
+    if (!Objects.equals(types, other.types)) {
+      return false;
+    }
     return true;
   }
 
@@ -337,7 +327,7 @@ public final class TyExpRaw extends TyExp implements Raw {
       sb.append("\n\t\t" + Util.sep(temp, "\n\t\t") + "\n");
     }
 
-    Function<List<String>, String> fff = x -> x.isEmpty() ? "" : (Util.sep(x, ", ") + " -> ");
+    Function<List<String>, String> fff = x -> x.isEmpty() ? "" : Util.sep(x, ", ") + " -> ";
     if (!java_fns.isEmpty()) {
       sb.append("\tjava_functions");
       temp = new LinkedList<>();
@@ -360,7 +350,7 @@ public final class TyExpRaw extends TyExp implements Raw {
       for (var sym : Util.alphabetical(eqs)) {
         List<String> vars =
             sym.first.stream()
-                .map(x -> (x.second == null) ? x.first : x.first + ":" + x.second)
+                .map(x -> x.second == null ? x.first : x.first + ":" + x.second)
                 .collect(Collectors.toList());
         temp.add("forall " + Util.sep(vars, ", ") + ". " + sym.second + " = " + sym.third);
       }
@@ -414,7 +404,7 @@ public final class TyExpRaw extends TyExp implements Raw {
                 .collect(Collectors.toSet());
 
     return new TypeSide<>(
-	    col.tys(), col.syms(), (eqs0), col.java_tys(), col.java_parsers(), col.java_fns(), ops);
+	    col.tys(), col.syms(), eqs0, col.java_tys(), col.java_parsers(), col.java_fns(), ops);
   }
 
   private static Map<String, String> xxx(Map<String, Chc<String, Void>> x) {
@@ -422,12 +412,12 @@ public final class TyExpRaw extends TyExp implements Raw {
   }
 
   static Map<String, Chc<String, String>> yyy(List<Pair<String, String>> l) {
-    var ret = (new THashMap<String, Chc<String, String>>(l.size()));
+    var ret = new THashMap<String, Chc<String, String>>(l.size());
     for (var p : l) {
       if (ret.containsKey(p.first)) {
         throw new RuntimeException("Duplicate bound variable: " + p.first);
       }
-      ret.put(p.first, p.second == null ? null : Chc.inLeft((p.second)));
+      ret.put(p.first, p.second == null ? null : Chc.inLeft(p.second));
     }
     return ret;
   }

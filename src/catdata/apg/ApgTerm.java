@@ -8,6 +8,7 @@ import gnu.trove.strategy.HashingStrategy;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.Objects;
 import java.util.function.Function;
 
 public class ApgTerm<L, E> {
@@ -155,69 +156,67 @@ public class ApgTerm<L, E> {
   public int hashCode2() {
     final int prime = 31;
     int result = 1;
-    result = prime * result + ((a == null) ? 0 : a.hashCode2());
-    result = prime * result + ((e == null) ? 0 : e.hashCode());
-    result = prime * result + ((inj == null) ? 0 : inj.hashCode());
-    result = prime * result + ((proj == null) ? 0 : proj.hashCode());
-    result = prime * result + ((var == null) ? 0 : var.hashCode());
-    result = prime * result + ((deref == null) ? 0 : deref.hashCode());
-    result = prime * result + ((prim == null) ? 0 : prim.hashCode());
-    result = prime * result + ((head == null) ? 0 : head.hashCode());
-    result = prime * result + ((args == null) ? 0 : args.hashCode());
+    result = prime * result + (a == null ? 0 : a.hashCode2());
+    result = prime * result + (e == null ? 0 : e.hashCode());
+    result = prime * result + (inj == null ? 0 : inj.hashCode());
+    result = prime * result + (proj == null ? 0 : proj.hashCode());
+    result = prime * result + (var == null ? 0 : var.hashCode());
+    result = prime * result + (deref == null ? 0 : deref.hashCode());
+    result = prime * result + (prim == null ? 0 : prim.hashCode());
+    result = prime * result + (head == null ? 0 : head.hashCode());
+    result = prime * result + (args == null ? 0 : args.hashCode());
     if (fields != null) {
       for (var z : fields.entrySet()) {
-        result = prime * result + (z.getValue().hashCode2());
-        result = prime * result + (z.getKey().hashCode());
+        result = prime * result + z.getValue().hashCode2();
+        result = prime * result + z.getKey().hashCode();
       }
     }
     if (cases != null) {
       for (var z : cases.entrySet()) {
-        result = prime * result + (z.getKey().hashCode());
-        result = prime * result + (z.getValue().second.hashCode2());
-        result = prime * result + (z.getValue().first.hashCode());
+        result = prime * result + z.getKey().hashCode();
+        result = prime * result + z.getValue().second.hashCode2();
+        result = prime * result + z.getValue().first.hashCode();
       }
     }
-    result = prime * result + ((value == null) ? 0 : value.hashCode());
-    return result;
+    return prime * result + (value == null ? 0 : value.hashCode());
   }
 
   public boolean equals2(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (getClass() != obj.getClass()) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     @SuppressWarnings("unchecked")
     var other = (ApgTerm<L, E>) obj;
-    if (e == null) {
-      if (other.e != null) return false;
-    } else if (!e.equals(other.e)) return false;
-    if (inj == null) {
-      if (other.inj != null) return false;
-    } else if (!inj.equals(other.inj)) return false;
-    if (value == null) {
-      if (other.value != null) return false;
-    } else if (!value.equals(other.value)) return false;
-    if (var == null) {
-      if (other.var != null) return false;
-    } else if (!var.equals(other.var)) return false;
-    if (prim == null) {
-      if (other.prim != null) return false;
-    } else if (!prim.equals(other.prim)) return false;
-    if (proj == null) {
-      if (other.proj != null) return false;
-    } else if (!proj.equals(other.proj)) return false;
+    if (!Objects.equals(e, other.e)) {
+      return false;
+    }
+    if (!Objects.equals(inj, other.inj)) {
+      return false;
+    }
+    if (!Objects.equals(value, other.value)) {
+      return false;
+    }
+    if (!Objects.equals(var, other.var)) {
+      return false;
+    }
+    if (!Objects.equals(prim, other.prim)) {
+      return false;
+    }
+    if (!Objects.equals(proj, other.proj)) {
+      return false;
+    }
     if (a == null) {
       if (other.a != null) return false;
     } else if (!a.equals2(other.a)) return false;
-    if (deref == null) {
-      if (other.deref != null) return false;
-    } else if (!deref.equals(other.deref)) return false;
+    if (!Objects.equals(deref, other.deref)) {
+      return false;
+    }
 
-    if (head == null) {
-      if (other.head != null) return false;
-    } else if (!head.equals(other.head)) return false;
-    if (args == null) {
-      if (other.args != null) return false;
-    } else if (!args.equals(other.args)) return false;
+    if (!Objects.equals(head, other.head)) {
+      return false;
+    }
+    if (!Objects.equals(args, other.args)) {
+      return false;
+    }
     if (fields == null) {
       if (other.fields != null) return false;
     } else {
@@ -348,15 +347,13 @@ public class ApgTerm<L, E> {
 
         if (p.first.equals(from)) {
 
-        } else {
-          if (p.second.isFree(from)) {
+        }
+		else if (p.second.isFree(from)) {
             var z = findNext();
             p = new Pair<>(z, p.second.rename(from, z).subst(from, to));
           } else {
             p = new Pair<>(p.first, p.second.subst(from, to));
           }
-        }
-        // Pair<Var, ApgTerm<L, E>> = new Pair<>()
 
         match.put(k, p);
       }
@@ -413,7 +410,7 @@ public class ApgTerm<L, E> {
   private static int i = 0;
 
   private static synchronized String findNext() {
-    return ("_gensym_" + (i++));
+    return "_gensym_" + i++;
   }
 
   public ApgTerm<L, E> rename(String from, String to) {

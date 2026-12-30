@@ -27,6 +27,7 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -60,56 +61,34 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 
 		@Override
 		public int hashCode() {
-			final int prime = 31;
-			int result = 1;
-			result = prime * result + ((leqs == null) ? 0 : leqs.hashCode());
-			result = prime * result + ((lgens == null) ? 0 : lgens.hashCode());
-			result = prime * result + ((op == null) ? 0 : op.hashCode());
-			result = prime * result + ((ret == null) ? 0 : ret.hashCode());
-			result = prime * result + ((zero == null) ? 0 : zero.hashCode());
-			result = prime * result + ((ctx == null) ? 0 : ctx.hashCode());
-			return result;
+			return Objects.hash(leqs, lgens, op, ret, zero, ctx);
 		}
 
 		@Override
 		public boolean equals(Object obj) {
 			if (this == obj)
 				return true;
-			if (obj == null)
-				return false;
-			if (getClass() != obj.getClass())
+			if (obj == null || getClass() != obj.getClass())
 				return false;
 			Agg<?, ?, ?, ?, ?> other = (Agg<?, ?, ?, ?, ?>) obj;
-			if (leqs == null) {
-				if (other.leqs != null)
-					return false;
-			} else if (!leqs.equals(other.leqs))
+			if (!Objects.equals(leqs, other.leqs)) {
 				return false;
-			if (lgens == null) {
-				if (other.lgens != null)
-					return false;
-			} else if (!lgens.equals(other.lgens))
+			}
+			if (!Objects.equals(lgens, other.lgens)) {
 				return false;
-			if (op == null) {
-				if (other.op != null)
-					return false;
-			} else if (!op.equals(other.op))
+			}
+			if (!Objects.equals(op, other.op)) {
 				return false;
-			if (ret == null) {
-				if (other.ret != null)
-					return false;
-			} else if (!ret.equals(other.ret))
+			}
+			if (!Objects.equals(ret, other.ret)) {
 				return false;
-			if (zero == null) {
-				if (other.zero != null)
-					return false;
-			} else if (!zero.equals(other.zero))
+			}
+			if (!Objects.equals(zero, other.zero)) {
 				return false;
-			if (ctx == null) {
-				if (other.ctx != null)
-					return false;
-			} else if (!ctx.equals(other.ctx))
+			}
+			if (!Objects.equals(ctx, other.ctx)) {
 				return false;
+			}
 			return true;
 		}
 
@@ -189,7 +168,7 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 					.get(fk2);
 			Map<String, Term<Void, En1, Void, Fk1, Void, String, Void>> m = new THashMap<>();
 			w.src().gens().forEach((pp, qq) -> m.put(pp, w.gens().apply(pp, qq)));
-			ret.put(fk2, new Pair<>(m, q.doNotValidate.get(fk2))); 
+			ret.put(fk2, new Pair<>(m, q.doNotValidate.get(fk2)));
 		}
 		return ret;
 	}
@@ -202,7 +181,7 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 					.get(fk2);
 			Map<String, Term<Ty, En1, Sym, Fk1, Att1, String, String>> m = new THashMap<>();
 			w.src().sks().forEach((pp, qq) -> m.put(pp, w.sks().apply(pp, qq)));
-			ret.put(fk2, m); 
+			ret.put(fk2, m);
 		}
 		return ret;
 	}
@@ -231,14 +210,13 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 			}
 		}
 
-		var dst = new Schema<String, String, catdata.cql.exp.Sym, Fk, Att>(q.dst.typeSide, col, ops);
+		var dst = new Schema<>(q.dst.typeSide, col, ops);
 
 		Blob<String, String, catdata.cql.exp.Sym, Fk, Att, String, Fk, Att> b = new Blob<>(q.conv1(q.ens), atts0,
 				Collections.emptyMap(), Collections.emptyMap(), q.src, dst);
 
-		Query<String, String, catdata.cql.exp.Sym, Fk, Att, String, Fk, Att> p = new Query<>(b.ens,
+		return new Query<>(b.ens,
 				b.atts, b.fks, b.sks, b.src, b.dst, ops);
-		return p;
 	}
 
 	public synchronized Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> unnest() {
@@ -246,11 +224,8 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 		Blob<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> b = new Blob<>(conv1(ens), atts, conv2(this), conv3(this), src,
 				dst);
 		b = unfoldNestedApplications(b);
-		// System.out.println(b);
-		Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> p = new Query<>( b.ens, b.atts, b.fks, b.sks,
+		return new Query<>( b.ens, b.atts, b.fks, b.sks,
 				b.src, dst, doNotCheckPathEqs);
-
-		return p;
 	}
 
 	public static <Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> makeQuery(
@@ -263,7 +238,7 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 	}
 
 	public static <Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> makeQuery2(
-			
+
 			Map<En2, Triple<LinkedHashMap<String, Chc<En1, Ty>>, Collection<Eq<Ty, En1, Sym, Fk1, Att1, String, String>>, CqlOptions>> ens2,
 			Map<Att2, Chc<Term<Ty, En1, Sym, Fk1, Att1, String, String>, Agg<Ty, En1, Sym, Fk1, Att1>>> atts2,
 			Map<Fk2, Pair<Map<String, Term<Void, En1, Void, Fk1, Void, String, Void>>, CqlOptions>> map,
@@ -293,10 +268,8 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 		// for testing
 		// b = unfoldNestedApplications(b);
 
-		Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> p = new Query<>(b.ens, b.atts, b.fks, map2,
+		return new Query<>(b.ens, b.atts, b.fks, map2,
 				b.src, dst2, doNotCheckPathEqs);
-
-		return p;
 	}
 
 	private static <Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> Blob<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> unfoldNestedApplications(
@@ -309,7 +282,7 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 			if (p == null) {
 				return b;
 			}
-			b = elimNested(("unfold" + i), p.first, b, p.second, p.third);
+			b = elimNested("unfold" + i, p.first, b, p.second, p.third);
 
 			i++;
 
@@ -401,10 +374,10 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 
 		for (var en : b.ens.keySet()) {
 			if (en.equals(second)) {
-				var ctx = new LinkedHashMap<String, Chc<En1, Ty>>(b.ens.get(en).first);
+				var ctx = new LinkedHashMap<>(b.ens.get(en).first);
 				ctx.put(v, Chc.inLeft(srcEn));
-				var eqs = (new ArrayList<Eq<Ty, En1, Sym, Fk1, Att1, String, String>>(
-						b.ens.get(en).second.size()));
+				var eqs = new ArrayList<Eq<Ty, En1, Sym, Fk1, Att1, String, String>>(
+						b.ens.get(en).second.size());
 				for (var eq : b.ens.get(en).second) {
 					Term<Ty, En1, Sym, Fk1, Att1, String, String> l = eq.lhs.replace(third, Term.Gen(v));
 					Term<Ty, En1, Sym, Fk1, Att1, String, String> r = eq.rhs.replace(third, Term.Gen(v));
@@ -420,7 +393,7 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 			}
 		}
 
-		return new Blob<>(xens, xatts, xfks, b.sks, b.src, b.dst); 
+		return new Blob<>(xens, xatts, xfks, b.sks, b.src, b.dst);
 	}
 
 	private static <Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> Blob<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> elimRedundant(
@@ -456,7 +429,7 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 			}
 			if (en2.equals(src)) {
 				g = Util.map(g,
-						(k, t) -> new Pair<>(k, t.replaceHead(Head.GenHead(v), (Collections.emptyList()), term)));
+						(k, t) -> new Pair<>(k, t.replaceHead(Head.GenHead(v), Collections.emptyList(), term)));
 			}
 
 			xfks.put(fk2, new Pair<>(g, b.fks.get(fk2).second));
@@ -471,7 +444,7 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 			}
 			if (en2.equals(src)) {
 				g = Util.map(g, (k, t) -> new Pair<>(k,
-						t.replaceHead(Head.SkHead(v), (Collections.emptyList()), term.convert())));
+						t.replaceHead(Head.SkHead(v), Collections.emptyList(), term.convert())));
 			}
 
 			xsks.put(fk2, g);
@@ -482,13 +455,13 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 				LinkedHashMap<String, Chc<En1, Ty>> ctx = new LinkedHashMap<>(b.ens.get(en).first);
 				ctx.remove(v);
 				// System.out.println("removed " + v + " from " + en);
-				var eqs = (new LinkedList<Eq<Ty, En1, Sym, Fk1, Att1, String, String>>());
+				var eqs = new LinkedList<Eq<Ty, En1, Sym, Fk1, Att1, String, String>>();
 				for (var eq : b.ens.get(en).second) {
 					Term<Ty, En1, Sym, Fk1, Att1, String, String> l = eq.lhs.replaceHead(Head.GenHead(v),
-							(Collections.emptyList()), term.convert());
-					Term<Ty, En1, Sym, Fk1, Att1, String, String> r = eq.rhs.replaceHead(Head.GenHead(v), (Collections.emptyList()), term.convert());
-					l = l.replaceHead(Head.SkHead(v), (Collections.emptyList()), term.convert());
-					r = r.replaceHead(Head.SkHead(v), (Collections.emptyList()), term.convert());
+							Collections.emptyList(), term.convert());
+					Term<Ty, En1, Sym, Fk1, Att1, String, String> r = eq.rhs.replaceHead(Head.GenHead(v), Collections.emptyList(), term.convert());
+					l = l.replaceHead(Head.SkHead(v), Collections.emptyList(), term.convert());
+					r = r.replaceHead(Head.SkHead(v), Collections.emptyList(), term.convert());
 
 					if (!l.equals(r)) {
 						eqs.add(new Eq<>(null, l, r));
@@ -576,7 +549,7 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 			for (var eq : b.ens.get(en2).second) {
 				if (eq.lhs.sk() != null) {
 					return new Triple<>(eq.lhs.sk(), en2, eq.rhs.convert());
-				} else if (eq.rhs.sk() != null 
+				} else if (eq.rhs.sk() != null
 						&& !eq.lhs.sks().contains(eq.rhs.sk())) {
 					return new Triple<>(eq.rhs.sk(), en2, eq.lhs.convert());
 				}
@@ -615,56 +588,34 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 
 		@Override
 		public int hashCode() {
-			final int prime = 31;
-			int result = 1;
-			result = prime * result + ((atts == null) ? 0 : atts.hashCode());
-			result = prime * result + ((dst == null) ? 0 : dst.hashCode());
-			result = prime * result + ((ens == null) ? 0 : ens.hashCode());
-			result = prime * result + ((fks == null) ? 0 : fks.hashCode());
-			result = prime * result + ((sks == null) ? 0 : sks.hashCode());
-			result = prime * result + ((src == null) ? 0 : src.hashCode());
-			return result;
+			return Objects.hash(atts, dst, ens, fks, sks, src);
 		}
 
 		@Override
 		public boolean equals(Object obj) {
 			if (this == obj)
 				return true;
-			if (obj == null)
-				return false;
-			if (getClass() != obj.getClass())
+			if (obj == null || getClass() != obj.getClass())
 				return false;
 			Blob<?, ?, ?, ?, ?, ?, ?, ?> other = (Blob<?, ?, ?, ?, ?, ?, ?, ?>) obj;
-			if (atts == null) {
-				if (other.atts != null)
-					return false;
-			} else if (!atts.equals(other.atts))
+			if (!Objects.equals(atts, other.atts)) {
 				return false;
-			if (dst == null) {
-				if (other.dst != null)
-					return false;
-			} else if (!dst.equals(other.dst))
+			}
+			if (!Objects.equals(dst, other.dst)) {
 				return false;
-			if (ens == null) {
-				if (other.ens != null)
-					return false;
-			} else if (!ens.equals(other.ens))
+			}
+			if (!Objects.equals(ens, other.ens)) {
 				return false;
-			if (fks == null) {
-				if (other.fks != null)
-					return false;
-			} else if (!fks.equals(other.fks))
+			}
+			if (!Objects.equals(fks, other.fks)) {
 				return false;
-			if (sks == null) {
-				if (other.sks != null)
-					return false;
-			} else if (!sks.equals(other.sks))
+			}
+			if (!Objects.equals(sks, other.sks)) {
 				return false;
-			if (src == null) {
-				if (other.src != null)
-					return false;
-			} else if (!src.equals(other.src))
+			}
+			if (!Objects.equals(src, other.src)) {
 				return false;
+			}
 			return true;
 		}
 
@@ -711,7 +662,7 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 		}
 
 		for (var ty : src.typeSide.tys) {
-			this.tys.put(ty, new Frozen<>(Collections.singletonMap(("_y_"), Chc.inRight(ty)),
+			this.tys.put(ty, new Frozen<>(Collections.singletonMap("_y_", Chc.inRight(ty)),
 					Collections.emptyList(), src, doNotCheckPathEqs, Collections.singletonList("_y_")));
 		}
 
@@ -724,7 +675,7 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 				www.putAll(sks.get(fk2));
 			}
 
-			
+
 			try {
 				var b = fks.get(fk2).second;
 				doNotValidate.put(fk2, b);
@@ -877,7 +828,7 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 		if (term.obj() != null) {
 			return term.asObj();
 		} else if (term.sym() != null) {
-			return Term.Sym(term.sym(), (term.args.stream().map(this::transT).collect(Collectors.toList())));
+			return Term.Sym(term.sym(), term.args.stream().map(this::transT).collect(Collectors.toList()));
 		} else if (term.att() != null) {
 			if (!atts.get(term.att()).left) {
 				Util.anomaly();
@@ -921,9 +872,8 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 			throw new RuntimeException("Cannot create transforms with aggregation.");
 		}
 
-		Transform<Ty, En1, Sym, Fk1, Att1, String, String, String, String, ID, Chc<String, Pair<ID, Att1>>, ID, Chc<String, Pair<ID, Att1>>> a = new LiteralTransform<>(
+		return new LiteralTransform<>(
 				(x, t) -> Util.anomaly(), (x, t) -> b0.l, tys.get(ty), ens.get(en2), true);
-		return a;
 	}
 
 	public Transform<Ty, En1, Sym, Fk1, Att1, String, String, String, String, ID, Chc<String, Pair<ID, Att1>>, ID, Chc<String, Pair<ID, Att1>>> composeT(
@@ -937,19 +887,17 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 			return new ComposeTransform<>(b, a);
 		} else if (l.obj() != null) {
 			Term<Ty, En1, Sym, Fk1, Att1, String, String> b = Term.Obj(l.obj(), l.ty());
-			Transform<Ty, En1, Sym, Fk1, Att1, String, String, String, String, ID, Chc<String, Pair<ID, Att1>>, ID, Chc<String, Pair<ID, Att1>>> a = new LiteralTransform<>(
+			return new LiteralTransform<>(
 					(x, t) -> Util.anomaly(), (x, t) -> b, tys.get(l.ty()), ens.get(en2), true);
-			return a;
 		} else if (l.sym() != null) {
 			var ty = dst.typeSide.syms.get(l.sym()).second;
 			List<Term<Ty, En1, Sym, Fk1, Att1, String, String>> z = new ArrayList<>(l.args.size());
 			for (var x : l.args) {
-				z.add(composeT(x, en2).sks().apply(("_y_"), ty));
+				z.add(composeT(x, en2).sks().apply("_y_", ty));
 			}
 			Term<Ty, En1, Sym, Fk1, Att1, String, String> b = Term.Sym(l.sym(), z);
-			Transform<Ty, En1, Sym, Fk1, Att1, String, String, String, String, ID, Chc<String, Pair<ID, Att1>>, ID, Chc<String, Pair<ID, Att1>>> a = new LiteralTransform<>(
+			return new LiteralTransform<>(
 					(x, t) -> Util.anomaly(), (x, t) -> b, tys.get(ty), ens.get(en2), true);
-			return a;
 		} else if (l.var != null) {
 			return new IdentityTransform<>(tys.get(ens.get(en2).sks.get(l.var)), Optional.empty());
 		} else if (l.sk() != null) {
@@ -1076,7 +1024,7 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 
 	public static <Ty, En, Sym, Fk, Att> Query<Ty, En, Sym, Fk, Att, En, Fk, Att> id(CqlOptions options,
 			Schema<Ty, En, Sym, Fk, Att> S, Schema<Ty, En, Sym, Fk, Att> T) {
-		var v = ("v");
+		var v = "v";
 
 		Map<En, Triple<LinkedHashMap<String, Chc<En, Ty>>, Collection<Eq<Ty, En, Sym, Fk, Att, String, String>>, CqlOptions>> ens0 = new THashMap<>();
 		Map<Att, Chc<Term<Ty, En, Sym, Fk, Att, String, String>, Agg<Ty, En, Sym, Fk, Att>>> atts0 = new THashMap<>();
@@ -1114,8 +1062,7 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 				m.put(v, Term.Gen(v));
 			}
 		}
-		var ret = term.subst(m);
-		return ret;
+		return term.subst(m);
 	}
 
 	public static <Ty, En, Sym, Fk, Att> Term<Ty, En, Sym, Fk, Att, String, String> freezeAgg(
@@ -1132,63 +1079,40 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 				m.put(v, Term.Gen(v));
 			}
 		}
-		var ret = term.subst(m);
-		return ret;
+		return term.subst(m);
 	}
 
 	@Override
 	public int hashCode() {
-		final int prime = 31;
-		int result = 1;
-		result = prime * result + ((atts == null) ? 0 : atts.hashCode());
-		result = prime * result + ((dst == null) ? 0 : dst.hashCode());
-		result = prime * result + ((ens == null) ? 0 : ens.hashCode());
-		result = prime * result + ((fks == null) ? 0 : fks.hashCode());
-		result = prime * result + ((src == null) ? 0 : src.hashCode());
-		result = prime * result + ((tys == null) ? 0 : tys.hashCode());
-		return result;
+		return Objects.hash(atts, dst, ens, fks, src, tys);
 	}
 
 	@Override
 	public boolean equals(Object obj) {
 		if (this == obj)
 			return true;
-		if (obj == null)
-			return false;
-		if (getClass() != obj.getClass())
+		if (obj == null || getClass() != obj.getClass())
 			return false;
 		Query<?, ?, ?, ?, ?, ?, ?, ?> other = (Query<?, ?, ?, ?, ?, ?, ?, ?>) obj;
-		if (atts == null) {
-			if (other.atts != null)
-				return false;
-		} else if (!atts.equals(other.atts))
+		if (!Objects.equals(atts, other.atts)) {
 			return false;
-		if (dst == null) {
-			if (other.dst != null)
-				return false;
-		} else if (!dst.equals(other.dst))
+		}
+		if (!Objects.equals(dst, other.dst)) {
 			return false;
-		if (ens == null) {
-			if (other.ens != null)
-				return false;
-		} else if (!ens.equals(other.ens))
+		}
+		if (!Objects.equals(ens, other.ens)) {
 			return false;
-		if (fks == null) {
-			if (other.fks != null)
-				return false;
-		} else if (!fks.equals(other.fks))
+		}
+		if (!Objects.equals(fks, other.fks)) {
 			return false;
-		
-		if (src == null) {
-			if (other.src != null)
-				return false;
-		} else if (!src.equals(other.src))
+		}
+
+		if (!Objects.equals(src, other.src)) {
 			return false;
-		if (tys == null) {
-			if (other.tys != null)
-				return false;
-		} else if (!tys.equals(other.tys))
+		}
+		if (!Objects.equals(tys, other.tys)) {
 			return false;
+		}
 		return true;
 	}
 
@@ -1268,7 +1192,7 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 
 			for (var a : dst.attsFrom(en2)) {
 				temp2.add(a + " : " + atts.get(a).l);
-				temp2x.add(a + " : " + "src." + a); 
+				temp2x.add(a + " : " + "src." + a);
 			}
 			for (var eq : eqs) {
 				temp3.add(eq.first + " = " + eq.second);
@@ -1330,7 +1254,7 @@ public final class Query<Ty, En1, Sym, Fk1, Att1, En2, Fk2, Att2> implements Sem
 			}
 			sb3.append("MERGE (src)-[r:" + "bag_" + fk2 + "]->(dst);\n\n");
 
-			
+
 		}
 
 		return "/////////////////////////////\n//load csv/////////////////////\n\n" + sb1.toString()

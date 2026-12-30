@@ -13,6 +13,7 @@ import catdata.cql.fdm.CoEvalEvalCoUnitTransform;
 import catdata.cql.fdm.Row;
 import java.util.Collection;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
 
@@ -94,29 +95,23 @@ public class TransExpCoEvalEvalCoUnit<Gen, Sk, X, Y>
 
   @Override
   public int hashCode() {
-    int prime = 31;
-    int result = 1;
-    result = prime * result + ((I == null) ? 0 : I.hashCode());
-    result = prime * result + ((Q == null) ? 0 : Q.hashCode());
-    result = prime * result + ((options == null) ? 0 : options.hashCode());
-    return result;
+    return Objects.hash(I, Q, options);
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj) return true;
-    if (obj == null) return false;
-    if (getClass() != obj.getClass()) return false;
+    if (obj == null || getClass() != obj.getClass()) return false;
     TransExpCoEvalEvalCoUnit<?, ?, ?, ?> other = (TransExpCoEvalEvalCoUnit<?, ?, ?, ?>) obj;
-    if (I == null) {
-      if (other.I != null) return false;
-    } else if (!I.equals(other.I)) return false;
-    if (Q == null) {
-      if (other.Q != null) return false;
-    } else if (!Q.equals(other.Q)) return false;
-    if (options == null) {
-      if (other.options != null) return false;
-    } else if (!options.equals(other.options)) return false;
+    if (!Objects.equals(I, other.I)) {
+      return false;
+    }
+    if (!Objects.equals(Q, other.Q)) {
+      return false;
+    }
+    if (!Objects.equals(options, other.options)) {
+      return false;
+    }
     return true;
   }
 
@@ -160,7 +155,7 @@ public class TransExpCoEvalEvalCoUnit<Gen, Sk, X, Y>
       type(CqlTyping G) {
     if (!Q.type(G).first.equals(I.type(G))) {
       throw new RuntimeException(
-          "Q has src schema " + Q.type(G).first + " but instance has schema " + I.type(G));                                                                    
+          "Q has src schema " + Q.type(G).first + " but instance has schema " + I.type(G));
     }
     return new Pair<>(
         new InstExpCoEval<>(Q, new InstExpEval<>(Q, I, Util.toList(options)), Util.toList(options)),

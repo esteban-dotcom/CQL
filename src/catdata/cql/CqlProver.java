@@ -182,8 +182,8 @@ public class CqlProver<Ty, En, Sym, Fk, Att, Gen, Sk> implements DP<Ty, En, Sym,
         && dpkb.supportsTrivialityCheck()) {
       List<Chc<Ty, En>> trivial = Util.list();
       try {
-        String x = (Util.uniqueName());
-		String y = (Util.uniqueName());
+        String x = Util.uniqueName();
+		String y = Util.uniqueName();
         KBExp<Head<Ty, En, Sym, Fk, Att, Gen, Sk>, String> l = dpkb.kb.factory.KBVar(x);
 		KBExp<Head<Ty, En, Sym, Fk, Att, Gen, Sk>, String> r = dpkb.kb.factory.KBVar(y);
         for (var sort : dpkb.kb.inhabGen()) {
@@ -257,8 +257,8 @@ public class CqlProver<Ty, En, Sym, Fk, Att, Gen, Sk> implements DP<Ty, En, Sym,
   private static <Ty, En, Sym, Fk, Att, Gen, Sk> boolean numOccs(
       Term<Ty, En, Sym, Fk, Att, Gen, Sk> lhs, Term<Ty, En, Sym, Fk, Att, Gen, Sk> rhs) {
     for (var v : lhs.vars()) {
-      if (!(lhs.vars().stream().filter((x) -> x.equals(v)).count()
-          >= rhs.vars().stream().filter((x) -> x.equals(v)).count())) {
+      if (!(lhs.vars().stream().filter(x -> x.equals(v)).count()
+          >= rhs.vars().stream().filter(x -> x.equals(v)).count())) {
         return false;
       }
     }

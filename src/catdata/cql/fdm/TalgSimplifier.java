@@ -25,13 +25,11 @@ import gnu.trove.set.hash.THashSet;
 public class TalgSimplifier<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> {
 
   class Step {
-    @SuppressWarnings("hiding")
     public TAlg<Ty, Sym, Chc<Sk, Pair<X, Att>>> in;
 
-	@SuppressWarnings("hiding")
 	public TAlg<Ty, Sym, Chc<Sk, Pair<X, Att>>> out;
 
-    @SuppressWarnings("hiding")
+    
     // public final Map<Head<Ty, Void, Sym, Void, Void, Void, Chc<Sk, Pair<X,
     // Att>>>, Term<Ty, Void, Sym, Void, Void, Void, Chc<Sk, Pair<X, Att>>>> s0 =
     // subst;
@@ -60,7 +58,7 @@ public class TalgSimplifier<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> {
               Pair<
                   Term<Ty, Void, Sym, Void, Void, Void, Chc<Sk, Pair<X, Att>>>,
                   Term<Ty, Void, Sym, Void, Void, Void, Chc<Sk, Pair<X, Att>>>>>
-          it = new Util.FilterTransfomIterator<>(in.eqsNoDefns().iterator(), (x) -> fn(x, errs));
+          it = new Util.FilterTransfomIterator<>(in.eqsNoDefns().iterator(), x -> fn(x, errs));
       while (it.hasNext()) {
         out.eqsNoDefns().add(it.next());
       }
@@ -110,7 +108,7 @@ public class TalgSimplifier<Ty, En, Sym, Fk, Att, Gen, Sk, X, Y> {
       boolean b = false;
       for (var
           eq : in.eqsNoDefns()) {
-        b = talg_h(eq) | b;
+        b = talg_h(eq) || b;
       }
       return b;
     }
