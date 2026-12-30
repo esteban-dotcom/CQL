@@ -14,8 +14,8 @@ argument, one directory per system (junit-Linux, junit-macOS, junit-Windows).
   nothing, since such a run says nothing about the commit.
 
 A step counts as failing until it runs and passes, and a test until a system where it
-failed reports again. So when a push breaks the build and the tests do not run, what
-failed before is not blamed on the push that repairs the build.
+failed reports again. So when the build stops and no test runs, the tests that failed
+before are not reported as new once it is repaired.
 
 Nothing waits for this: it runs after CI, on its result. The body of the issue ends
 with what fails, in an HTML comment that the next run reads.
@@ -161,7 +161,7 @@ def what_failed(steps: list[str], tests: dict[str, dict]) -> str:
 
 
 def tests_now(tests: dict[str, dict], reported: set[str]) -> str:
-    """How many tests fail in this run: it cannot say when the build stopped first."""
+    """How many tests fail in this run, or that it has no reports."""
     if not reported:
         return "This run has no test reports."
     n = cases(tests)
